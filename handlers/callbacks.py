@@ -17,6 +17,6 @@ router = Router(name="callbacks")
 )
 async def on_zone_in_group(callback: CallbackQuery) -> None:
     await callback.answer(
-        "Zonani botda shaxsiy chatda tanlang yoki QR skaner qiling.",
+        "Выберите зону в личке с ботом или отсканируйте QR.",
         show_alert=True,
     )

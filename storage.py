@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from employee_registry import operator_display_name
 from time_util import ensure_aware, fmt_duration_short, now_dt
 from zones_config import ZONES, zone_leg_meter  # noqa: F401
 
@@ -18,7 +19,7 @@ def _new_session_dict(user_id: int, full_name: str) -> dict[str, Any]:
     return {
         "id": next_session_id(),
         "user_id": user_id,
-        "full_name": full_name,
+        "full_name": operator_display_name(user_id, full_name),
         "start_time": now_dt(),
         "status": "active",
         "trips": [],
@@ -51,7 +52,10 @@ def next_trip_id() -> int:
 
 
 def get_session(user_id: int) -> dict[str, Any] | None:
-    return user_sessions.get(user_id)
+    s = user_sessions.get(user_id)
+    if s:
+        s["full_name"] = operator_display_name(user_id, s.get("full_name"))
+    return s
 
 
 def has_user_session(user_id: int) -> bool:
@@ -137,15 +141,15 @@ def _apply_interval_since_last_trip(s: dict[str, Any], now) -> str:
 
     parts: list[str] = []
     if sec > 0:
-        parts.append(f"☕ Dam (avto): {fmt_duration_short(sec)}")
+        parts.append(f"☕ Перерыв (авто): {fmt_duration_short(sec)}")
     if empty_m > 0:
-        parts.append(f"📏 Yuksiz: {empty_m} m")
+        parts.append(f"📏 Без груза: {empty_m} m")
     return "\n".join(parts)
 
 
 def try_begin_start(user_id: int) -> tuple[bool, str]:
     if has_user_session(user_id):
-        return False, "Sizda allaqachon aktiv jarayon bor. Avval Yakunlash."
+        return False, "У вас уже есть активный процесс. Сначала нажмите «Завершить»."
     return True, ""
 
 
@@ -158,9 +162,9 @@ def activate_session(user_id: int, full_name: str) -> dict[str, Any]:
 def try_start_trip(user_id: int) -> tuple[bool, str]:
     s = get_session(user_id)
     if not s or s.get("status") != "active":
-        return False, "Avval ▶️ Boshlash bosing."
+        return False, "Сначала нажмите ▶️ Начать."
     if s.get("active_trip"):
-        return False, "Ochiq reys bor. Avval zonani yoping (QR yoki tanlash)."
+        return False, "Есть открытый рейс. Сначала закройте зону (QR или выбор)."
 
     now = now_dt()
     interval_note = _apply_interval_since_last_trip(s, now)
@@ -171,7 +175,7 @@ def try_start_trip(user_id: int) -> tuple[bool, str]:
         "user_id": user_id,
         "trip_start_time": now,
     }
-    msg = "Reys boshlandi ✅"
+    msg = "Рейс начат ✅"
     if interval_note:
         msg += f"\n\n{interval_note}"
     return True, msg
@@ -180,13 +184,13 @@ def try_start_trip(user_id: int) -> tuple[bool, str]:
 def try_complete_trip(user_id: int, zone_code: str) -> tuple[bool, str | dict[str, Any]]:
     s = get_session(user_id)
     if not s or s.get("status") != "active":
-        return False, "Avval ▶️ Boshlash bilan ishni boshlang."
+        return False, "Сначала начните работу кнопкой ▶️ Начать."
     zone = ZONES.get(zone_code.upper())
     if not zone:
-        return False, f"Noma'lum zona: {zone_code}"
+        return False, f"Неизвестная зона: {zone_code}"
     open_trip = s.get("active_trip")
     if not open_trip:
-        return False, "Ochiq reys yo'q. Avval 📦 Reys oldim bosing."
+        return False, "Нет открытого рейса. Сначала нажмите 📦 Взял рейс."
     end = now_dt()
     start = ensure_aware(open_trip["trip_start_time"])
     duration_sec = max(0, int((end - start).total_seconds()))
@@ -224,9 +228,9 @@ def finish_user_session(
 ) -> tuple[bool, str, dict[str, Any] | None]:
     s = get_session(user_id)
     if not s or s.get("status") != "active":
-        return False, "Aktiv jarayon yo'q.", None
+        return False, "Нет активного процесса.", None
     if s.get("active_trip"):
-        return False, "Ochiq reys bor — avval zonani yoping.", None
+        return False, "Есть открытый рейс — сначала закройте зону.", None
     finalize_pending_interval(user_id)
     return True, "", end_user_session(user_id)
 

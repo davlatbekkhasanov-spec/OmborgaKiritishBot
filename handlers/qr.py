@@ -7,6 +7,7 @@ from aiogram.enums import ChatType
 from aiogram.types import Message
 
 import storage
+from employee_registry import operator_display_name
 from qr_parse import parse_zone_from_text
 from services.group_panel import notify_session_change
 from texts import BTN_START_MOVE
@@ -27,7 +28,7 @@ async def complete_zone_for_user(
     if not storage.has_user_session(user_id):
         await bot.send_message(
             chat_id,
-            f"⚠️  Avval <b>{he(BTN_START_MOVE)}</b> bosing.",
+            f"⚠️  Сначала нажмите <b>{he(BTN_START_MOVE)}</b>.",
             parse_mode="HTML",
         )
         return False
@@ -41,8 +42,8 @@ async def complete_zone_for_user(
     ok, result = storage.try_complete_trip(user_id, zone_code)
     if not ok:
         hint = ""
-        if "Ochiq reys" in str(result):
-            hint = "\n\n👉  <b>📦 Reys oldim</b> bosing."
+        if "открытого рейса" in str(result).lower() or "Ochiq reys" in str(result):
+            hint = "\n\n👉  Нажмите <b>📦 Взял рейс</b>."
         await bot.send_message(chat_id, f"⚠️  {he(result)}{hint}", parse_mode="HTML")
         return False
 
@@ -67,7 +68,7 @@ def _user_from_message(message: Message) -> tuple[int, str] | None:
     user = message.from_user
     if not user or user.is_bot:
         return None
-    return user.id, user.full_name or "Noma'lum"
+    return user.id, operator_display_name(user.id, user.full_name)
 
 
 async def handle_zone_scan(message: Message, bot: Bot, zone_code: str) -> bool:

@@ -41,33 +41,33 @@ def parse_group_id_hint() -> str:
     gid = settings()["group_id"]
     if gid is None:
         return (
-            "Railway da <code>GROUP_ID</code> yo'q.\n"
-            "Yoki <b>ishchi guruhda</b> «Boshlash» bosing."
+            "В Railway нет <code>GROUP_ID</code>.\n"
+            "Или нажмите «Начать» <b>в рабочей группе</b>."
         )
-    lines = [f"Hozirgi <code>GROUP_ID={gid}</code>"]
+    lines = [f"Текущий <code>GROUP_ID={gid}</code>"]
     alt = supergroup_id_candidate(gid)
     if alt:
-        lines.append(f"Sinab ko'ring: <code>GROUP_ID={alt}</code>")
+        lines.append(f"Попробуйте: <code>GROUP_ID={alt}</code>")
     resolved = get_group_id()
     if resolved and resolved != gid:
-        lines.append(f"Ishlayotgan ID: <code>{resolved}</code>")
+        lines.append(f"Рабочий ID: <code>{resolved}</code>")
     return "\n".join(lines)
 
 
 def group_fix_message(*, detail: str = "") -> str:
     extra = f"\n\n<i>{detail}</i>" if detail else ""
     return (
-        "⚠️  <b>Guruhga yuborib bo'lmadi</b>\n\n"
-        "<b>Sabablar:</b>\n"
-        "• <code>GROUP_ID</code> noto'g'ri\n"
-        "• Bot guruhda yo'q\n"
-        "• Bot admin emas\n\n"
-        "<b>Tuzatish:</b>\n"
-        "1️⃣ Botni <b>ishchi guruhga</b> qo'shing\n"
-        "2️⃣ Guruhda <code>/id</code> — ID ni oling\n"
+        "⚠️  <b>Не удалось отправить в группу</b>\n\n"
+        "<b>Причины:</b>\n"
+        "• неверный <code>GROUP_ID</code>\n"
+        "• бота нет в группе\n"
+        "• бот не админ\n\n"
+        "<b>Как исправить:</b>\n"
+        "1️⃣ Добавьте бота <b>в рабочую группу</b>\n"
+        "2️⃣ В группе <code>/id</code> — получите ID\n"
         "3️⃣ Railway → <code>GROUP_ID=-100...</code>\n"
         "4️⃣ <b>Redeploy</b>\n\n"
-        "Yoki to'g'ridan-to'g'ri <b>guruhda</b> «🚀 Boshlash» bosing.\n\n"
+        "Или нажмите «🚀 Начать» прямо <b>в группе</b>.\n\n"
         f"{parse_group_id_hint()}{extra}"
     )
 

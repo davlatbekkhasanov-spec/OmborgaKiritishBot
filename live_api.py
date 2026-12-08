@@ -7,6 +7,7 @@ from datetime import datetime
 from typing import Any
 
 import storage
+from employee_registry import operator_display_name
 from live_day_store import list_finished_workers
 from stats import metrics_from_session
 from time_util import ensure_aware, fmt_duration, fmt_duration_short, now_dt
@@ -68,9 +69,10 @@ def _worker_snapshot(
     empty = [_empty_row(s) for s in sess.get("empty_segments") or []]
     open_trip = sess.get("active_trip")
     reys_pct = min(100, m.total_trips * 8) if m.total_trips else 0
+    uid = int(sess.get("user_id") or 0)
     return {
         "user_id": sess.get("user_id"),
-        "full_name": sess.get("full_name") or "Noma'lum",
+        "full_name": operator_display_name(uid, sess.get("full_name")),
         "session_id": sess.get("id"),
         "status": status,
         "start_time": _iso(sess.get("start_time")),

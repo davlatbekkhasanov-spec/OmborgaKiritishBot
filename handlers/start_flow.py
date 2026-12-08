@@ -12,7 +12,8 @@ from aiogram.types import Message
 import storage
 from keyboards import private_keyboard_for
 from services.group_resolve import resolve_group_chat_id
-from texts import BTN_START_MOVE
+from texts import BTN_START_MOVE_ALL
+from employee_registry import operator_display_name
 from ui import group_carrying_started, he, session_started_card
 from yordamchi_push import push_session_start_background
 
@@ -31,7 +32,7 @@ async def _activate_and_notify(
         try:
             await bot.send_message(
                 group_id,
-                group_carrying_started(name=name),
+                group_carrying_started(name=name, tg_id=user_id),
                 parse_mode="HTML",
             )
         except Exception as e:
@@ -54,7 +55,7 @@ async def _activate_and_notify(
     )
 
 
-@router.message(F.text == BTN_START_MOVE, F.chat.type == ChatType.PRIVATE)
+@router.message(F.text.in_(BTN_START_MOVE_ALL), F.chat.type == ChatType.PRIVATE)
 async def begin_start(message: Message, bot: Bot) -> None:
     user = message.from_user
     if not user:
@@ -63,7 +64,10 @@ async def begin_start(message: Message, bot: Bot) -> None:
     if not ok:
         return await message.answer(f"⚠️  {he(err)}", parse_mode="HTML")
     await _activate_and_notify(
-        bot, user.id, user.full_name or "Noma'lum", reply_chat_id=message.chat.id
+        bot,
+        user.id,
+        operator_display_name(user.id, user.full_name),
+        reply_chat_id=message.chat.id,
     )
 
 

@@ -14,7 +14,7 @@ from aiogram.types import Message
 import storage
 from keyboards import private_keyboard_for
 from services.group_resolve import resolve_group_chat_id
-from texts import BTN_FINISH
+from texts import BTN_FINISH_ALL
 from integrations_compact import compact_session_summary
 from ui import final_report_card, group_carrying_stopped, he
 from hub_day_log import save_today_push
@@ -51,11 +51,11 @@ async def _send_group_carrying_stopped(bot: Bot, sess: dict[str, Any]) -> bool:
     if not group_id:
         log.error("Guruh ID yo'q — tugatish xabari ketmadi")
         return False
-    name = sess.get("full_name") or "Noma'lum"
+    name = sess.get("full_name") or "Неизвестно"
     return await _send_html(bot, group_id, group_carrying_stopped(name=name))
 
 
-@router.message(F.text == BTN_FINISH, F.chat.type == ChatType.PRIVATE)
+@router.message(F.text.in_(BTN_FINISH_ALL), F.chat.type == ChatType.PRIVATE)
 async def finish_from_private(message: Message, bot: Bot) -> None:
     uid = message.from_user.id if message.from_user else 0
     ok, err, sess = storage.finish_user_session(uid)
@@ -88,8 +88,8 @@ async def finish_from_private(message: Message, bot: Bot) -> None:
     extra = ""
     if not group_ok:
         extra = (
-            "\n\n⚠️  <i>Guruhga yuborib bo'lmadi. "
-            "/guruh va GROUP_ID ni tekshiring.</i>"
+            "\n\n⚠️  <i>Не удалось отправить в группу. "
+            "Проверьте /guruh и GROUP_ID.</i>"
         )
 
     await message.answer(

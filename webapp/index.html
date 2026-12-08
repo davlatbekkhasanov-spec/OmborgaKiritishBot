@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="ru">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>QR skaner · Ombor</title>
+  <title>QR-сканер · Склад</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
@@ -36,11 +36,11 @@
 </head>
 <body>
   <div class="head">
-    <h1>📷 QR skaner</h1>
-    <p><span class="brand">GLOBUS · OMBOR</span> — zonadagi kodni skaner qiling</p>
+    <h1>📷 QR-сканер</h1>
+    <p><span class="brand">GLOBUS · OMBOR</span> — отсканируйте код в зоне</p>
   </div>
   <div id="reader"></div>
-  <p class="hint">Avval guruhda <b>Reys oldim</b> bosing.<br />Keyin zonadagi QR ni kameraga tuting.</p>
+  <p class="hint">Сначала нажмите <b>Взял рейс</b> в группе.<br />Затем наведите камеру на QR зоны.</p>
   <script>
     const tg = window.Telegram.WebApp;
     tg.ready();
@@ -70,7 +70,7 @@
         if (done) return;
         const zone = parseZone(decodedText);
         if (!zone) {
-          tg.showAlert("Bu QR ombor zonasi emas.");
+          tg.showAlert("Это не QR зоны склада.");
           return;
         }
         done = true;

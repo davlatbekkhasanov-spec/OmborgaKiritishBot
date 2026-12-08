@@ -50,10 +50,10 @@ def fmt_duration(sec: int) -> str:
     h, rem = divmod(sec, 3600)
     m, s = divmod(rem, 60)
     if h:
-        return f"{h} soat {m:02d} daq"
+        return f"{h} ч {m:02d} мин"
     if m:
-        return f"{m} daq {s:02d} son"
-    return f"{s} son"
+        return f"{m} мин {s:02d} сек"
+    return f"{s} сек"
 
 
 def fmt_duration_short(sec: int) -> str:
